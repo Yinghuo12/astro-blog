@@ -529,6 +529,117 @@ function initGalleryAlbumFilter() {
 	apply('')
 }
 
+/* 网址导航页分类过滤：只显示对应类别分区（swup 导航后重新初始化） */
+function initLinksCategoryFilter() {
+	const filter = document.getElementById('links-cat-filter')
+	if (!filter) return
+	const chips = Array.from(filter.querySelectorAll<HTMLElement>('.links-cat-chip'))
+	const sections = Array.from(document.querySelectorAll<HTMLElement>('.links-cat-section'))
+
+	const apply = (cat: string) => {
+		sections.forEach(section => {
+			section.classList.toggle('hidden', !!cat && section.dataset.cat !== cat)
+		})
+		chips.forEach(c => c.classList.toggle('current', (c.dataset.cat || '') === cat))
+	}
+
+	chips.forEach(c => {
+		c.addEventListener('click', () => apply(c.dataset.cat || ''))
+	})
+	apply('')
+}
+
+/* 留言板：动态加载 giscus（swup 导航后页面内脚本不执行），主题跟随站点明暗 */
+function initMessageBoard() {
+	const container = document.getElementById('giscus-container')
+	if (!container || container.dataset.loaded === '1') return
+	container.dataset.loaded = '1'
+	const script = document.createElement('script')
+	script.src = 'https://giscus.app/client.js'
+	script.async = true
+	script.crossOrigin = 'anonymous'
+	script.setAttribute('data-repo', container.dataset.repo || '')
+	script.setAttribute('data-repo-id', container.dataset.repoId || '')
+	script.setAttribute('data-category', container.dataset.category || '')
+	script.setAttribute('data-category-id', container.dataset.categoryId || '')
+	script.setAttribute('data-mapping', 'pathname')
+	script.setAttribute('data-strict', '0')
+	script.setAttribute('data-reactions-enabled', '1')
+	script.setAttribute('data-emit-metadata', '0')
+	script.setAttribute('data-input-position', 'top')
+	script.setAttribute('data-theme', document.documentElement.classList.contains('dark') ? 'transparent_dark' : 'light')
+	script.setAttribute('data-lang', 'zh-CN')
+	container.appendChild(script)
+}
+
+/* 站点明暗切换时同步 giscus 主题 */
+let giscusThemeBound = false
+function initGiscusThemeSync() {
+	if (giscusThemeBound) return
+	giscusThemeBound = true
+	const send = () => {
+		const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-beta')
+		if (!iframe || !iframe.contentWindow) return
+		iframe.contentWindow.postMessage(
+			{ giscus: { setConfig: { theme: document.documentElement.classList.contains('dark') ? 'transparent_dark' : 'light' } } },
+			'https://giscus.app',
+		)
+	}
+	new MutationObserver(send).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+}
+
+/* 侧栏日历：渲染当月、今日高亮、文章发布日打点、支持翻月（swup 导航后重新初始化） */
+function initSidebarCalendar() {
+	const cal = document.getElementById('sidebar-calendar')
+	if (!cal) return
+	const grid = cal.querySelector<HTMLElement>('.cal-grid')
+	const title = cal.querySelector<HTMLElement>('.cal-title')
+	if (!grid || !title) return
+	let postDays: Set<string> = new Set()
+	try {
+		postDays = new Set(JSON.parse(cal.dataset.postDays || '[]'))
+	} catch { /* ignore */ }
+	let year = Number(cal.dataset.year) || new Date().getFullYear()
+	let month = Number(cal.dataset.month)
+	if (Number.isNaN(month)) month = new Date().getMonth()
+
+	const draw = () => {
+		const now = new Date()
+		title.textContent = `${year}年${month + 1}月`
+		grid.innerHTML = ''
+		const startDay = new Date(year, month, 1).getDay()
+		const daysInMonth = new Date(year, month + 1, 0).getDate()
+		for (let i = 0; i < 42; i++) {
+			const dayNum = i - startDay + 1
+			const cell = document.createElement('div')
+			if (dayNum >= 1 && dayNum <= daysInMonth) {
+				cell.className = 'cal-day'
+				cell.textContent = String(dayNum)
+				if (dayNum === now.getDate() && year === now.getFullYear() && month === now.getMonth()) {
+					cell.classList.add('cal-today')
+				}
+				if (postDays.has(`${year}-${month}-${dayNum}`)) cell.classList.add('cal-has-post')
+			}
+			grid.appendChild(cell)
+		}
+	}
+	cal.querySelector('.cal-prev')?.addEventListener('click', () => {
+		month--
+		if (month < 0) { month = 11; year-- }
+		draw()
+	})
+	cal.querySelector('.cal-next')?.addEventListener('click', () => {
+		month++
+		if (month > 11) { month = 0; year++ }
+		draw()
+	})
+	// 校正为访问时的真实年月（构建后可能已跨月）
+	const now = new Date()
+	year = now.getFullYear()
+	month = now.getMonth()
+	draw()
+}
+
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
@@ -537,6 +648,11 @@ function init() {
 	initArchiveViewSwitch();
 	initArchiveTagFilter();
 	initGalleryAlbumFilter();
+	initLinksCategoryFilter();
+	initMessageBoard();
+	initGiscusThemeSync();
+	initSidebarCalendar();
+
 	initNavbarFloat();
 	updateNavbarFloat();
 	shuffleRandomCovers();

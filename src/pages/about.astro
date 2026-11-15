@@ -1,22 +1,107 @@
 ---
-
 import MainGridLayout from '../layouts/MainGridLayout.astro'
-
+import { Icon } from 'astro-icon/components'
 import { getEntry } from 'astro:content'
-import { i18n } from '../i18n/translation'
-import I18nKey from '../i18n/i18nKey'
+import { i18n } from '@i18n/translation'
+import I18nKey from '@i18n/i18nKey'
 import Markdown from '@components/misc/Markdown.astro'
+import resumeUrl from '../assets/resume/resume.pdf?url'
 
 const aboutPost = await getEntry('spec', 'about')
 
 const { Content } = await aboutPost.render()
+
+const EDUCATION = [
+  {
+    year: '2024',
+    month: '09',
+    period: '2024年 – 2027年',
+    school: '安徽大学',
+    degree: '计算机技术·硕士研究生',
+    points: [
+      '攻读计算机技术硕士学位，研究方向涵盖高性能 C++ 服务端与游戏服务器开发。',
+      '聚焦协程调度、Reactor 网络模型与微服务架构，研究高并发网络通信及分布式服务系统。',
+      '深入学习 Linux 网络编程、数据库与计算机图形学，并开展多模态大模型推理与对齐训练相关研究。',
+    ],
+  },
+  {
+    year: '2019',
+    month: '09',
+    period: '2019年 – 2023年',
+    school: '青岛科技大学',
+    degree: '船舶与海洋工程·工学学士',
+    points: [
+      '获得船舶与海洋工程工学学士学位，具备扎实的数学、物理与工程基础。',
+      '拓展 C++ 编程、计算机系统与图形学相关知识，持续积累软件开发与工程实践经验。',
+    ],
+  },
+]
 ---
 <MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
+        <div class="card-base z-10 px-9 py-8 relative w-full">
+            <!-- 顶部：关于我 + 下载简历 -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b border-[var(--border-color)]">
+                <h1 class="text-2xl font-bold text-[var(--primary)]">👋 关于我</h1>
+                <a href={resumeUrl} download="Yinghuo-简历.pdf"
+                   class="group inline-flex items-center gap-2.5 px-5 h-11 rounded-xl font-bold text-sm w-fit
+                          bg-[var(--primary)] text-white shadow-lg shadow-[var(--primary)]/25
+                          transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-95">
+                    <Icon name="material-symbols:description-outline-rounded" class="text-[1.3rem]"></Icon>
+                    下载简历
+                    <span class="px-1.5 py-0.5 rounded-md text-[0.62rem] font-bold bg-white/20 tracking-wide">PDF</span>
+                    <Icon name="material-symbols:download-rounded" class="text-[1.15rem] transition-transform group-hover:translate-y-0.5"></Icon>
+                </a>
+            </div>
+
+            <!-- 学习经历时间线 -->
+            <div class="mt-10">
+                <h2 class="flex items-center font-bold text-xl text-90 transition mb-6
+                           before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)] before:mr-3">
+                    学习经历
+                </h2>
+
+                <div class="space-y-8">
+                    {EDUCATION.map(edu => (
+                        <div class="flex gap-5 md:gap-7 relative">
+                            <!-- 左：年份/月份 -->
+                            <div class="shrink-0 w-14 md:w-16 text-right">
+                                <div class="text-2xl md:text-[1.7rem] font-bold text-90 transition leading-none">{edu.year}</div>
+                                <div class="inline-flex items-center justify-center mt-1.5 px-1.5 py-0.5 rounded-md
+                                            text-xs font-bold text-white bg-[var(--primary)]">
+                                    {edu.month}月
+                                </div>
+                            </div>
+                            <!-- 中：时间轴竖线与圆点 -->
+                            <div class="shrink-0 flex flex-col items-center">
+                                <div class="h-2.5 w-2.5 rounded-full bg-[var(--primary)] mt-1.5 shadow-[0_0_0_4px] shadow-[var(--primary)]/15"></div>
+                                <div class="flex-1 w-px bg-[var(--border-color)] mt-2"></div>
+                            </div>
+                            <!-- 右：学校与经历 -->
+                            <div class="pb-2 min-w-0 flex-1">
+                                <div class="text-xs text-black/40 dark:text-white/40 transition mb-1">{edu.period}</div>
+                                <div class="flex flex-wrap items-baseline gap-x-2.5">
+                                    <span class="text-lg font-bold text-90 transition">{edu.school}</span>
+                                    <span class="text-sm font-medium text-[var(--primary)]">{edu.degree}</span>
+                                </div>
+                                <ul class="mt-2.5 space-y-1.5">
+                                    {edu.points.map(point => (
+                                        <li class="flex gap-2 text-sm text-black/55 dark:text-white/55 transition leading-relaxed">
+                                            <span class="text-[var(--primary)] shrink-0 mt-0.5">–</span>
+                                            <span>{point}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <!-- 原有介绍内容 -->
             <Markdown class="mt-2">
                 <Content />
             </Markdown>
+
         </div>
     </div>
 </MainGridLayout>

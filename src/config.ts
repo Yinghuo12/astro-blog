@@ -53,6 +53,8 @@ export const navBarConfig: NavBarConfig = {
     navLinks.archive,
     navLinks.my,
     navLinks.about,
+    navLinks.social,
+    navLinks.sites,
     navLinks.others,
   ],
 }

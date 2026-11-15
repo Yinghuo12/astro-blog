@@ -49,6 +49,7 @@ const galleryCollection = defineCollection({
       image: z.string(), // 图片文件名，相对于 images 目录
       date: z.date().optional(),
       location: z.string().optional().default(''),
+      device: z.string().optional().default(''),
       album: z.string().optional().default('default'),
       tags: z.array(z.string()).optional().default([]),
       draft: z.boolean().optional().default(false),

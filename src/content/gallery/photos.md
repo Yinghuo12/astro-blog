@@ -7,6 +7,7 @@ photos:
     image: "20241113_01.jpg"
     date: 2024-11-13
     location: "安徽大学"
+    device: "iPhone 15"
     album: "校园"
     tags: ["日落", "天空", "校园"]
 
@@ -15,6 +16,7 @@ photos:
     image: "20241113_02.jpg"
     date: 2024-11-13
     location: "安徽大学"
+    device: "iPhone 15"
     album: "校园"
     tags: ["建筑", "校园"]
 
@@ -23,6 +25,7 @@ photos:
     image: "20241129_1.jpg"
     date: 2024-11-29
     location: "合肥植物园"
+    device: "iPhone 15"
     album: "旅行"
     tags: ["花", "旅行", "植物园"]
 
@@ -31,6 +34,7 @@ photos:
     image: "20241129_2.jpg"
     date: 2024-11-29
     location: "合肥植物园"
+    device: "iPhone 15"
     album: "旅行"
     tags: ["花", "旅行", "植物园"]
 
@@ -39,6 +43,7 @@ photos:
     image: "20241129_3.jpg"
     date: 2024-11-29
     location: "合肥植物园"
+    device: "iPhone 15"
     album: "旅行"
     tags: ["花", "旅行", "植物园"]
 ---

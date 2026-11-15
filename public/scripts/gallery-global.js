@@ -165,7 +165,11 @@
                     if (locationWrapper) locationWrapper.style.display = 'none';
 
                     const albumWrapper = document.getElementById('modal-album-wrapper');
-                    if (albumWrapper) albumWrapper.style.display = 'none';
+                    if (album && album !== 'default' && albumWrapper) albumWrapper.style.display = 'flex';
+        else if (albumWrapper) albumWrapper.style.display = 'none';
+
+                    const tagsWrapper = document.getElementById('modal-tags-wrapper');
+                    if (tagsWrapper) tagsWrapper.style.display = 'none';
 
                     modal.classList.remove('hidden');
                     document.body.style.overflow = 'hidden';

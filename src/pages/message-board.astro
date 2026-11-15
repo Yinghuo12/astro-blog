@@ -1,0 +1,85 @@
+---
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import { Icon } from 'astro-icon/components'
+import { GISCUS_CONFIG } from '../constants/giscus'
+
+const giscusReady = !!(GISCUS_CONFIG.repo && GISCUS_CONFIG.repoId && GISCUS_CONFIG.categoryId)
+---
+
+<MainGridLayout title="留言板" description="说点什么吧">
+  <div class="onload-animation">
+    <!-- 留言板 Hero：主题色渐变装饰头部 -->
+    <div class="relative overflow-hidden rounded-[var(--radius-large)] mb-4
+                bg-gradient-to-br from-[oklch(0.90_0.07_var(--hue))] to-[oklch(0.83_0.10_var(--hue))]
+                dark:from-[oklch(0.32_0.07_var(--hue))] dark:to-[oklch(0.26_0.09_var(--hue))]
+                px-8 py-9 md:px-10 md:py-10 transition">
+        <!-- 装饰引号 -->
+        <div class="absolute -top-6 -left-2 text-[7rem] leading-none font-serif text-white/25 dark:text-white/10 select-none pointer-events-none">"</div>
+        <div class="absolute -bottom-10 -right-3 text-[7rem] leading-none font-serif text-white/25 dark:text-white/10 select-none pointer-events-none">"</div>
+        <div class="relative flex items-center gap-5">
+            <div class="shrink-0 h-14 w-14 md:h-16 md:w-16 rounded-2xl bg-white/45 dark:bg-white/15 backdrop-blur-sm
+                        flex items-center justify-center shadow-lg">
+                <Icon name="material-symbols:chat-bubble-outline-rounded" class="text-[2rem] md:text-[2.3rem] text-[oklch(0.45_0.13_var(--hue))] dark:text-white"></Icon>
+            </div>
+            <div>
+                <h1 class="font-bold text-2xl md:text-3xl text-[oklch(0.30_0.08_var(--hue))] dark:text-white transition mb-1">
+                    留言板
+                </h1>
+                <p class="text-sm md:text-[0.95rem] text-[oklch(0.40_0.06_var(--hue))]/80 dark:text-white/75 transition leading-relaxed">
+                    有什么想对我说的？一个问题、一句建议、或者只是打个招呼——<br class="hidden md:block" />
+                    每一条留言我都会认真看。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 小贴士 -->
+    <div class="flex items-center gap-2 text-xs text-black/40 dark:text-white/40 transition mb-4 px-1">
+        <Icon name="material-symbols:info-outline-rounded" class="text-[0.95rem]"></Icon>
+        留言通过 GitHub Discussions 保存，使用 GitHub 账号登录即可发表，支持 Markdown 与表情。
+    </div>
+
+    {giscusReady ? (
+      <!-- giscus 留言区（脚本由 Layout 动态加载，主题自动跟随站点明暗） -->
+      <div class="card-base px-4 py-4 md:px-6 md:py-5">
+          <div id="giscus-container"
+               data-repo={GISCUS_CONFIG.repo}
+               data-repo-id={GISCUS_CONFIG.repoId}
+               data-category={GISCUS_CONFIG.category}
+               data-category-id={GISCUS_CONFIG.categoryId}></div>
+      </div>
+    ) : (
+      <!-- 未配置引导 -->
+      <div class="card-base px-8 py-10 text-center">
+          <div class="text-4xl mb-3">🔧</div>
+          <h2 class="font-bold text-xl text-90 transition mb-2">留言板还未激活</h2>
+          <p class="text-sm text-black/50 dark:text-white/50 transition mb-6">
+              留言功能基于 GitHub Discussions（免费、无广告）。按下面三步开启：
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left max-w-2xl mx-auto">
+              <div class="rounded-xl border border-black/10 dark:border-white/15 p-4">
+                  <div class="w-7 h-7 rounded-full bg-[var(--primary)] text-white font-bold text-sm flex items-center justify-center mb-2">1</div>
+                  <div class="font-bold text-90 text-sm mb-1">开启 Discussions</div>
+                  <div class="text-xs text-black/50 dark:text-white/50 leading-relaxed">
+                      GitHub 仓库 → Settings → Features → 勾选 Discussions
+                  </div>
+              </div>
+              <div class="rounded-xl border border-black/10 dark:border-white/15 p-4">
+                  <div class="w-7 h-7 rounded-full bg-[var(--primary)] text-white font-bold text-sm flex items-center justify-center mb-2">2</div>
+                  <div class="font-bold text-90 text-sm mb-1">安装 giscus 应用</div>
+                  <div class="text-xs text-black/50 dark:text-white/50 leading-relaxed">
+                      打开 <span class="text-[var(--primary)]">github.com/apps/giscus</span> 并授权本仓库
+                  </div>
+              </div>
+              <div class="rounded-xl border border-black/10 dark:border-white/15 p-4">
+                  <div class="w-7 h-7 rounded-full bg-[var(--primary)] text-white font-bold text-sm flex items-center justify-center mb-2">3</div>
+                  <div class="font-bold text-90 text-sm mb-1">填入配置</div>
+                  <div class="text-xs text-black/50 dark:text-white/50 leading-relaxed">
+                      在 <span class="text-[var(--primary)]">giscus.app</span> 生成 ID，填到 src/constants/giscus.ts
+                  </div>
+              </div>
+          </div>
+      </div>
+    )}
+  </div>
+</MainGridLayout>

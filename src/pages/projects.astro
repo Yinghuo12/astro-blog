@@ -1,0 +1,105 @@
+---
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import ImageWrapper from '@components/misc/ImageWrapper.astro'
+import { Icon } from 'astro-icon/components'
+
+const TECH_STACK = ['C++', 'C#', 'Unity', 'etcd', 'Protobuf', 'MySQL', 'Redis']
+---
+
+<MainGridLayout title="项目" description="我做过的一些东西">
+  <div id="projects-root" class="onload-animation">
+    <!-- 页面头部 -->
+    <div class="flex items-end justify-between gap-4 mb-4">
+      <div>
+        <h1 class="flex items-center font-bold text-2xl text-90 transition mb-1
+                   before:w-1 before:h-6 before:rounded-md before:bg-[var(--primary)] before:mr-3">
+            项目
+        </h1>
+        <p class="text-sm text-black/45 dark:text-white/45 transition pl-4">Projects · 我做过的一些东西</p>
+      </div>
+      <div class="flex items-center gap-1.5 text-sm text-black/50 dark:text-white/50 transition shrink-0 pb-1">
+        <Icon name="material-symbols:rocket-launch-outline-rounded" class="text-[1.35rem] text-[var(--primary)]"></Icon>
+        1 个项目 · 全部开源
+      </div>
+    </div>
+
+    <!-- 项目卡片：TinyDDT -->
+    <div class="card-base rounded-[var(--radius-large)] overflow-hidden transition-all hover:shadow-xl hover:-translate-y-0.5">
+      <div class="grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+        <!-- 左：项目截图（按原图比例 1648x1054 显示，不裁剪） -->
+        <div class="relative overflow-hidden bg-black/5 dark:bg-white/10 flex items-center justify-center p-3 lg:p-4">
+          <div class="w-full aspect-[1648/1054] overflow-hidden rounded-xl transition-transform duration-500 hover:scale-[1.02] shadow-sm">
+            <ImageWrapper src="TinyDDT.png" basePath="assets/project" alt="TinyDDT 项目截图" class="w-full h-full">
+            </ImageWrapper>
+          </div>
+        </div>
+
+        <!-- 右：内容区 -->
+        <div class="relative px-6 md:px-8 py-6 flex flex-col">
+          <!-- 开源徽章（右上角） -->
+          <div class="absolute top-4 right-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold
+                      bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            开源
+          </div>
+
+          <!-- 标题 + 一句话简介 -->
+          <h2 class="font-bold text-2xl text-90 transition">TinyDDT</h2>
+          <p class="text-sm text-[var(--primary)] font-medium mt-0.5 mb-3">
+            协程微服务架构的多人实时弹道射击游戏
+          </p>
+
+          <!-- 描述（关键部分加粗） -->
+          <div class="text-sm text-black/60 dark:text-white/60 transition leading-relaxed space-y-2.5 flex-1">
+            <p>
+              TinyDDT（仿弹弹堂）是一款基于 C/S 架构的<strong class="font-bold text-90">实时多人回合制弹道射击游戏</strong>。
+              玩家在同一张地形图上轮流发射炮弹，考虑风向和角度，击中对手以减少其 HP，率先将对方 HP 降为零者获胜。
+            </p>
+            <p>
+              项目整体分为<strong class="font-bold text-90">服务端（微服务 + 共享物理引擎）</strong>和
+              <strong class="font-bold text-90">客户端（战斗/网络/UI 模块）</strong>两大模块，
+              附带一套基于 <strong class="font-bold text-90">Protobuf + etcd 的 RPC 框架</strong>。
+            </p>
+            <p>
+              服务端基于 <strong class="font-bold text-90">sylar C++ 协程框架</strong>构建，
+              采用<strong class="font-bold text-90">微服务架构</strong>拆分为
+              <strong class="font-bold text-90">gate / login / lobby / battle / data 五个独立服务</strong>，
+              通过 <strong class="font-bold text-90">etcd</strong> 做服务注册与发现、
+              <strong class="font-bold text-90">Protobuf</strong> 定义 RPC 接口；
+              客户端使用 <strong class="font-bold text-90">Unity (C#)</strong> 实现，
+              通过 <strong class="font-bold text-90">TCP 长连接</strong>接入网关。
+            </p>
+            
+          </div>
+
+          <!-- 技术栈 -->
+          <div class="flex items-center gap-1.5 flex-wrap mt-4">
+            {TECH_STACK.map(tech => (
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-black/10 dark:border-white/15
+                           text-black/55 dark:text-white/55 transition">
+                  {tech}
+              </span>
+            ))}
+          </div>
+
+          <!-- GitHub 链接 -->
+          <a href="https://github.com/Yinghuo12/TinyDDT" target="_blank" rel="noopener"
+             class="group mt-4 w-fit inline-flex items-center gap-2 px-4 h-10 rounded-xl font-bold text-sm
+                    bg-[var(--btn-regular-bg)] text-[var(--btn-content)] transition-all
+                    hover:shadow-lg active:scale-95">
+            <Icon name="fa6-brands:github" class="text-[1.15rem]"></Icon>
+            <span>Yinghuo12 / TinyDDT</span>
+            <Icon name="material-symbols:open-in-new-rounded" class="text-[0.95rem] opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></Icon>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</MainGridLayout>
+
+<style is:global>
+/* 项目页加宽：内容区从默认 50rem 提升到 66rem，适配项目截图比例 */
+body:not(.is-home) #content-wrapper:has(#projects-root) {
+    max-width: 66rem;
+}
+</style>

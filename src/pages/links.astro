@@ -1,0 +1,222 @@
+---
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import { Icon } from 'astro-icon/components'
+
+interface Site {
+  name: string
+  url: string
+  desc: string
+}
+interface SiteCategory {
+  id: string
+  name: string
+  icon: string
+  sites: Site[]
+}
+
+// 网址导航数据：按分类维护，新增站点直接在对应数组里加一项即可
+const categories: SiteCategory[] = [
+  {
+    id: 'ai',
+    name: 'AI 助手',
+    icon: 'material-symbols:smart-toy-outline-rounded',
+    sites: [
+      { name: 'ChatGPT', url: 'https://chat.openai.com', desc: 'OpenAI 出品的对话式 AI 助手' },
+      { name: 'Claude', url: 'https://claude.ai', desc: 'Anthropic 出品，长文本与代码见长' },
+      { name: 'Gemini', url: 'https://gemini.google.com', desc: 'Google 多模态大模型' },
+      { name: 'DeepSeek', url: 'https://chat.deepseek.com', desc: '深度求索，国产开源强模型' },
+      { name: 'Kimi', url: 'https://kimi.moonshot.cn', desc: '月之暗面，超长文本阅读' },
+      { name: '文心一言', url: 'https://yiyan.baidu.com', desc: '百度文心大模型' },
+      { name: '通义千问', url: 'https://tongyi.aliyun.com', desc: '阿里通义大模型' },
+      { name: '豆包', url: 'https://www.doubao.com', desc: '字节跳动 AI 助手' },
+    ],
+  },
+  {
+    id: 'community',
+    name: '知识社区',
+    icon: 'material-symbols:forum-outline-rounded',
+    sites: [
+      { name: 'GitHub', url: 'https://github.com', desc: '全球最大代码托管与开源社区' },
+      { name: '知乎', url: 'https://www.zhihu.com', desc: '中文互联网问答社区' },
+      { name: '掘金', url: 'https://juejin.cn', desc: '高质量技术内容社区' },
+      { name: 'V2EX', url: 'https://v2ex.com', desc: '创意工作者的交流社区' },
+      { name: 'Stack Overflow', url: 'https://stackoverflow.com', desc: '全球最大编程问答站' },
+      { name: 'CSDN', url: 'https://www.csdn.net', desc: '中文开发者社区' },
+      { name: '少数派', url: 'https://sspai.com', desc: '高效工作与数字生活指南' },
+      { name: '阮一峰周刊', url: 'https://www.ruanyifeng.com/blog/', desc: '科技爱好者周刊' },
+    ],
+  },
+  {
+    id: 'tools',
+    name: '实用工具',
+    icon: 'material-symbols:home-repair-service-outline-rounded',
+    sites: [
+      { name: 'Excalidraw', url: 'https://excalidraw.com', desc: '手绘风在线白板' },
+      { name: 'Regex101', url: 'https://regex101.com', desc: '正则表达式在线测试' },
+      { name: 'TinyPNG', url: 'https://tinypng.com', desc: '智能图片压缩' },
+      { name: 'DeepL', url: 'https://www.deepl.com', desc: '精准自然的机器翻译' },
+      { name: 'Carbon', url: 'https://carbon.now.sh', desc: '生成精美的代码截图' },
+      { name: 'Remove.bg', url: 'https://www.remove.bg', desc: '一键智能抠图' },
+      { name: '素材地图', url: 'https://www.sucaiditu.com', desc: '设计素材导航合集' },
+      { name: 'temporary邮箱', url: 'https://linshiyouxiang.net', desc: '临时邮箱，免注册接收验证码' },
+    ],
+  },
+  {
+    id: 'docs',
+    name: '开发文档',
+    icon: 'material-symbols:menu-book-outline-rounded',
+    sites: [
+      { name: 'MDN', url: 'https://developer.mozilla.org/zh-CN/', desc: 'Web 开发权威文档' },
+      { name: 'Astro', url: 'https://docs.astro.build/zh-cn/', desc: '本站使用的建站框架' },
+      { name: 'Tailwind CSS', url: 'https://tailwindcss.com', desc: '原子化 CSS 框架' },
+      { name: 'Vite', url: 'https://cn.vite.dev', desc: '下一代前端构建工具' },
+      { name: 'Vue.js', url: 'https://cn.vuejs.org', desc: '渐进式 JavaScript 框架' },
+      { name: 'React', url: 'https://react.dev', desc: '用于构建 Web 的 UI 库' },
+    ],
+  },
+  {
+    id: 'learn',
+    name: '学习平台',
+    icon: 'material-symbols:school-outline-rounded',
+    sites: [
+      { name: 'Bilibili', url: 'https://www.bilibili.com', desc: '海量学习资源视频站' },
+      { name: 'LeetCode', url: 'https://leetcode.cn', desc: '算法刷题必备' },
+      { name: '中国大学MOOC', url: 'https://www.icourse163.org', desc: '国家精品课程在线学习' },
+      { name: '菜鸟教程', url: 'https://www.runoob.com', desc: '编程基础入门教程' },
+      { name: 'W3school', url: 'https://www.w3school.com.cn', desc: 'Web 技术教程' },
+      { name: 'CS自学指南', url: 'https://csdiy.wiki', desc: '计算机科学自学路线' },
+    ],
+  },
+]
+
+const totalSites = categories.reduce((sum, c) => sum + c.sites.length, 0)
+
+// 头像底色：按分类固定色相，同分类内按序微调
+const CATEGORY_HUES: Record<string, number> = {
+  ai: 280,
+  community: 250,
+  tools: 200,
+  docs: 150,
+  learn: 40,
+}
+---
+
+<MainGridLayout title="网址导航" description="常用网站收藏夹">
+  <div class="onload-animation">
+    <!-- 页面头部 -->
+    <div class="flex items-end justify-between gap-4 mb-4">
+      <div>
+        <h1 class="flex items-center font-bold text-2xl text-90 transition mb-1
+                   before:w-1 before:h-6 before:rounded-md before:bg-[var(--primary)] before:mr-3">
+            网址导航
+        </h1>
+        <p class="text-sm text-black/45 dark:text-white/45 transition pl-4">Links · 我的常用网站收藏夹</p>
+      </div>
+      <div class="flex items-center gap-1.5 text-sm text-black/50 dark:text-white/50 transition shrink-0 pb-1">
+        <Icon name="material-symbols:bookmarks-outline-rounded" class="text-[1.35rem] text-[var(--primary)]"></Icon>
+        {totalSites} 个站点 · {categories.length} 个分类
+      </div>
+    </div>
+
+    <!-- 分类筛选：点击只显示对应类别 -->
+    <div id="links-cat-filter" class="flex flex-wrap gap-2 items-center mb-5">
+      <button type="button" data-cat="" class="links-cat-chip current">全部</button>
+      {categories.map(cat => (
+        <button type="button" data-cat={cat.id} class="links-cat-chip">
+            <Icon name={cat.icon} class="text-[0.95rem]"></Icon>
+            {cat.name}
+        </button>
+      ))}
+    </div>
+
+    <!-- 分类分区 -->
+    <div class="space-y-7">
+      {categories.map(cat => (
+        <section id={`links-cat-${cat.id}`} class="links-cat-section scroll-mt-20" data-cat={cat.id}>
+            <h2 class="flex items-center font-bold text-lg text-90 transition mb-3.5
+                       before:w-0.5 before:h-4 before:rounded-full before:bg-[var(--primary)] before:mr-2.5">
+                <Icon name={cat.icon} class="text-[1.25rem] text-[var(--primary)] mr-2"></Icon>
+                {cat.name}
+                <span class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium
+                             bg-[var(--primary)]/10 text-[var(--primary)]">
+                    {cat.sites.length}
+                </span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {cat.sites.map((site, i) => (
+                    <a href={site.url} target="_blank" rel="noopener"
+                       class="group flex items-center gap-3.5 px-4 py-3.5 rounded-[var(--radius-large)]
+                              bg-[var(--card-bg)] transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99]">
+                        <!-- 首字母头像 -->
+                        <div class="link-avatar shrink-0 h-11 w-11 rounded-xl flex items-center justify-center font-bold text-lg
+                                    transition-transform duration-300 group-hover:scale-110"
+                             style={`--h: ${(CATEGORY_HUES[cat.id] + i * 18) % 360}`}>
+                            {site.name.charAt(0)}
+                        </div>
+                        <!-- 名称 + 描述 -->
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-90 transition group-hover:text-[var(--primary)] truncate">
+                                {site.name}
+                            </div>
+                            <div class="text-xs text-black/45 dark:text-white/45 transition truncate mt-0.5">
+                                {site.desc}
+                            </div>
+                        </div>
+                        <!-- 外链箭头 -->
+                        <div class="shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
+                            <Icon name="material-symbols:open-in-new-rounded" class="text-[1.05rem] text-[var(--primary)]"></Icon>
+                        </div>
+                    </a>
+                ))}
+            </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</MainGridLayout>
+
+<style>
+/* 分类筛选胶囊 */
+.links-cat-chip {
+    height: 1.9rem;
+    padding: 0 0.9rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    transition: all 0.25s ease;
+}
+:root.dark .links-cat-chip {
+    color: rgba(255, 255, 255, 0.6);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+.links-cat-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.links-cat-chip.current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.links-cat-chip.current .iconify {
+    color: #fff;
+}
+.links-cat-chip .iconify {
+    font-size: 0.95rem;
+}
+/* 首字母头像：色相由内联 --h 决定，明暗主题自适应明度 */
+.link-avatar {
+    background: oklch(0.88 0.06 var(--h));
+    color: oklch(0.42 0.12 var(--h));
+}
+:root.dark .link-avatar {
+    background: oklch(0.33 0.06 var(--h));
+    color: oklch(0.83 0.10 var(--h));
+}
+</style>

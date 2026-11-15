@@ -30,18 +30,28 @@ export function getNavLinks() {
     my: {
       name: '我的',
       children: [
-        { name: '电影', url: '/movies/' },
+        { name: '项目', url: '/projects/' },
         { name: '日记', url: '/diary/' },
-        { name: '相片', url: '/gallery/' },
+        { name: '画廊', url: '/gallery/' },
       ]
     } as NavBarLink,
     about: {
       name: '关于',
       children: [
         { name: '关于我', url: '/about/' },
-        { name: '朋友', url: '/friends/' },
         { name: '关于小站', url: '/changelog/' },
       ]
+    } as NavBarLink,
+    social: {
+      name: '社交',
+      children: [
+        { name: '朋友', url: '/friends/' },
+        { name: '留言板', url: '/message-board/' },
+      ]
+    } as NavBarLink,
+    sites: {
+      name: '网址导航',
+      url: '/links/',
     } as NavBarLink,
     others: {
       name: '其他',

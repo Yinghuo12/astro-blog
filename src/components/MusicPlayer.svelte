@@ -16,6 +16,8 @@ let playing = false
 let panelOpen = false
 let currentTime = 0
 let duration = 0
+let volume = 0.8
+let lastVolume = 0.8
 let loadError = ''
 
 interface LyricLine {
@@ -60,6 +62,24 @@ function play() {
     loadError = `无法播放：请将音频文件放入 public/music/（${playlist[currentIndex]?.src}）`
     playing = false
   })
+}
+
+function changeVolume(e: Event) {
+  if (!audio) return
+  volume = parseFloat((e.target as HTMLInputElement).value)
+  lastVolume = volume > 0 ? volume : lastVolume
+  audio.volume = volume
+}
+
+function toggleMute() {
+  if (!audio) return
+  if (volume > 0) {
+    lastVolume = volume
+    volume = 0
+  } else {
+    volume = lastVolume || 0.8
+  }
+  audio.volume = volume
 }
 
 function togglePlay() {
@@ -149,6 +169,16 @@ onMount(() => {
         <input type="range" min="0" max={duration || 0} step="0.1" value={currentTime}
                on:input={seek} class="music-progress flex-1" aria-label="播放进度" />
         <span class="w-10 text-right">{fmt(duration)}</span>
+      </div>
+
+      <!-- 音量 -->
+      <div class="flex items-center gap-2 h-6 mb-1 text-black/45 dark:text-white/45 transition">
+        <button class="btn-plain rounded-lg h-6 w-6 shrink-0 active:scale-90 transition" on:click={toggleMute} aria-label="静音切换">
+          <Icon icon={volume === 0 ? 'material-symbols:volume-off-outline-rounded' : volume < 0.5 ? 'material-symbols:volume-down-outline-rounded' : 'material-symbols:volume-up-outline-rounded'} class="text-[1.15rem]"></Icon>
+        </button>
+        <input type="range" min="0" max="1" step="0.01" value={volume}
+               on:input={changeVolume} class="music-progress flex-1 !h-[3px]" aria-label="音量" />
+        <span class="text-[0.65rem] w-7 text-right tabular-nums">{Math.round(volume * 100)}%</span>
       </div>
 
       {#if loadError}
