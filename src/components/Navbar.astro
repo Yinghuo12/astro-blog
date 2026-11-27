@@ -5,14 +5,22 @@ import { LinkPreset, type NavBarLink } from '../types/config'
 import { navBarConfig, siteConfig } from '../config'
 import NavMenuPanel from './widget/NavMenuPanel.astro'
 import Search from './Search.svelte'
-import { getLinkPresets } from '../constants/link-presets'
+import { getBlogNavLinks, getLinkPresets, BLOG_PATH_PREFIXES } from '../constants/link-presets'
 import LightDarkSwitch from './LightDarkSwitch.svelte'
 import { url } from '../utils/url-utils'
 const className = Astro.props.class
 
 const LinkPresets = getLinkPresets()
 
-let links: NavBarLink[] = navBarConfig.links.map(
+/* 双壳导航：博客子站页面（/blog /archive /diary /gallery /posts）用博客导航，其余用主站导航 */
+const pathname = Astro.url.pathname
+const isBlogShell = BLOG_PATH_PREFIXES.some(
+  (p) => pathname === p || pathname === p + '/' || pathname.startsWith(p + '/'),
+)
+
+const rawLinks = isBlogShell ? getBlogNavLinks() : navBarConfig.links
+
+let links: NavBarLink[] = rawLinks.map(
   (item: NavBarLink | LinkPreset): NavBarLink => {
     if (typeof item === 'number') {
       return LinkPresets[item]
@@ -20,6 +28,9 @@ let links: NavBarLink[] = navBarConfig.links.map(
     return item
   },
 )
+
+/* 博客壳的品牌 logo 跳博客首页，主站壳跳主站首页 */
+const brandUrl = isBlogShell ? url('/blog/') : url('/')
 ---
 <div id="navbar" class:list={["sticky top-0 z-50 onload-animation", siteConfig.banner.enable && "navbar-transparent"]}>
     <!-- 导航行背景模糊条：位于内容层之下，把这一行背后的图片模糊化 -->
@@ -29,7 +40,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
         className,
         "relative z-10 card-base overflow-visible max-w-[var(--page-width)] h-14 rounded-t-none mx-auto flex items-center justify-between px-4",
     ]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
+        <a href={brandUrl} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
             <div class="flex flex-row text-[var(--primary)] items-center text-md">
                 <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
                 {siteConfig.title}
@@ -58,11 +69,12 @@ let links: NavBarLink[] = navBarConfig.links.map(
                         </div>
                     ) : (
                         <a aria-label={l.name} href={l.external ? l.url : url(l.url!)} target={l.external ? "_blank" : null}
+                           data-no-swup={l.noSwup ? '' : undefined}
                                   class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
                         >
                             <div class="flex items-center">
                                 {l.name}
-                                {l.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
+                                {(l.external || l.arrow) && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
                             </div>
                         </a>
                     )
@@ -81,9 +93,10 @@ let links: NavBarLink[] = navBarConfig.links.map(
                     </button>
             )}
             <LightDarkSwitch client:load></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:hidden" id="nav-menu-switch">
-                <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
-            </button>
+        <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:hidden" id="nav-menu-switch"
+                onclick="document.getElementById('nav-menu-panel')?.classList.toggle('float-panel-closed')">
+            <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
+        </button>
         </div>
         <NavMenuPanel links={links}></NavMenuPanel>
         <DisplaySettings client:only="svelte">
@@ -131,6 +144,8 @@ let links: NavBarLink[] = navBarConfig.links.map(
 
 <script>
 function loadButtonScript() {
+    // 菜单按钮切换已改为内联 onclick（不等待模块加载，dev/弱网下也能立即响应），
+    // 这里只保留显示设置按钮的委托处理；
     // 注意：@swup/astro 在每次 swup 导航后都会触发 astro:after-swap，此函数会被反复调用；
     // 导航栏在 swup 容器之外、按钮元素不会更换，若直接给按钮叠加绑定会随导航次数翻倍，
     // 导致 toggle 相互抵消（表现为按钮"没反应"）。因此这里使用一次性事件委托：
@@ -140,11 +155,8 @@ function loadButtonScript() {
         const target = event.target
         if (!(target instanceof Node)) return
         const settingBtn = document.getElementById("display-settings-switch")
-        const menuBtn = document.getElementById("nav-menu-switch")
         if (settingBtn && (target === settingBtn || settingBtn.contains(target))) {
             document.getElementById("display-setting")?.classList.toggle("float-panel-closed")
-        } else if (menuBtn && (target === menuBtn || menuBtn.contains(target))) {
-            document.getElementById("nav-menu-panel")?.classList.toggle("float-panel-closed")
         }
     });
 }

@@ -47,8 +47,7 @@ function formatDiaryDate(date: Date): string {
                           bg-[var(--card-bg)] transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99]"
                    data-pinned={diary.data.pinned ? 'true' : 'false'}>
                     <!-- 心情徽章 -->
-                    <div class="shrink-0 h-12 w-12 md:h-14 md:w-14 rounded-2xl flex items-center justify-center text-3xl
-                                bg-[oklch(0.92_0.04_var(--hue))] dark:bg-white/10 transition group-hover:scale-110 group-hover:bg-[var(--primary)]/15">
+                    <div class="diary-mood shrink-0 h-12 w-12 md:h-14 md:w-14 rounded-2xl flex items-center justify-center text-2xl md:text-[1.7rem] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                         {diary.data.mood || '📝'}
                     </div>
 
@@ -57,19 +56,18 @@ function formatDiaryDate(date: Date): string {
                         <h3 class="font-bold text-lg text-90 transition group-hover:text-[var(--primary)] flex items-center gap-2">
                             <span class="truncate">{diary.data.title}</span>
                             {diary.data.pinned && (
-                                <span class="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[0.68rem] font-bold
-                                             bg-[var(--primary)]/12 text-[var(--primary)]">📌 置顶</span>
+                                <span class="diary-badge-pin shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.68rem] font-bold">
+                                    <Icon name="material-symbols:keep-outline-rounded" class="text-[0.75rem]"></Icon>
+                                    置顶
+                                </span>
                             )}
                             {diary.data.private && (
-                                <span class="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[0.68rem] font-bold
-                                             bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50">🔒 私密</span>
+                                <span class="diary-badge-lock shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.68rem] font-bold">
+                                    <Icon name="material-symbols:lock-outline" class="text-[0.75rem]"></Icon>
+                                    私密
+                                </span>
                             )}
                         </h3>
-
-                        <div class="flex items-center gap-1 text-[0.8rem] text-black/40 dark:text-white/40 transition mt-1.5">
-                            <Icon name="material-symbols:calendar-month-outline-rounded" class="text-[0.95rem]"></Icon>
-                            <span>{formatDiaryDate(diary.data.published)}</span>
-                        </div>
 
                         {diary.data.description && (
                             <p class="text-black/55 dark:text-white/55 transition text-sm leading-relaxed line-clamp-1 mt-1.5">
@@ -80,8 +78,7 @@ function formatDiaryDate(date: Date): string {
                         {diary.data.tags && diary.data.tags.length > 0 && (
                             <div class="flex items-center gap-1.5 mt-2.5 flex-wrap">
                                 {diary.data.tags.map(tag => (
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs border border-black/10 dark:border-white/15
-                                                 text-black/55 dark:text-white/55 transition group-hover:border-[var(--primary)]/40 group-hover:text-[var(--primary)]">
+                                    <span class="diary-tag">
                                         # {tag}
                                     </span>
                                 ))}
@@ -89,9 +86,15 @@ function formatDiaryDate(date: Date): string {
                         )}
                     </div>
 
-                    <!-- 箭头 (hover 时滑入) -->
-                    <div class="shrink-0 self-center opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
-                        <Icon name="material-symbols:chevron-right-rounded" class="text-[1.5rem] text-[var(--primary)]"></Icon>
+                    <!-- 右侧：日期 + 箭头 -->
+                    <div class="shrink-0 self-center flex flex-col items-end gap-1.5">
+                        <div class="flex items-center gap-1 text-[0.78rem] text-black/40 dark:text-white/40 transition tabular-nums">
+                            <Icon name="material-symbols:calendar-month-outline-rounded" class="text-[0.95rem]"></Icon>
+                            <span>{formatDiaryDate(diary.data.published)}</span>
+                        </div>
+                        <div class="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
+                            <Icon name="material-symbols:chevron-right-rounded" class="text-[1.4rem] text-[var(--primary)]"></Icon>
+                        </div>
                     </div>
                 </a>
             ))}
@@ -110,5 +113,37 @@ function formatDiaryDate(date: Date): string {
     /* 置顶日记：主题色描边微光 */
     .diary-card[data-pinned="true"] {
         box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--primary) 35%, transparent);
+    }
+
+    /* 心情徽章：主题色浅底 + 细描边，悬浮加深（Tailwind v3 不支持 var 透明度，改用 color-mix） */
+    .diary-mood {
+        background: var(--btn-regular-bg);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
+    }
+    .diary-card:hover .diary-mood {
+        background: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+
+    /* 徽章与标签 */
+    .diary-badge-pin {
+        background: color-mix(in srgb, var(--primary) 12%, transparent);
+        color: var(--primary);
+    }
+    .diary-badge-lock {
+        background: var(--btn-regular-bg);
+        box-shadow: inset 0 0 0 1px var(--line-divider);
+        color: var(--btn-content);
+    }
+    .diary-tag {
+        padding: 0.05rem 0.55rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        color: var(--btn-content);
+        background: var(--btn-regular-bg);
+        transition: all 0.25s ease;
+    }
+    .diary-card:hover .diary-tag {
+        color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 8%, transparent);
     }
 </style>

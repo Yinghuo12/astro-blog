@@ -151,8 +151,13 @@ onMount(() => {
   <div class="card-base absolute bottom-16 left-0 w-80 p-4 transition-all duration-300 shadow-xl rounded-[var(--radius-large)]"
        class:opacity-0={!panelOpen} class:pointer-events-none={!panelOpen}
        class:translate-y-2={!panelOpen} class:invisible={!panelOpen}>
+    <!-- 右上角关闭按钮 -->
+    <button class="btn-plain absolute top-2 right-2 rounded-lg h-7 w-7 active:scale-90 transition"
+            on:click={() => (panelOpen = false)} aria-label="关闭播放器面板">
+      <Icon icon="material-symbols:close-rounded" class="text-[1.1rem]"></Icon>
+    </button>
     {#if playlist.length > 0}
-      <div class="flex items-center gap-3 mb-3">
+      <div class="flex items-center gap-3 mb-3 pr-7">
         <!-- 旋转唱片 -->
         <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[oklch(0.75_0.14_var(--hue))] to-[oklch(0.55_0.12_var(--hue))] flex items-center justify-center shadow-inner shrink-0 {playing ? 'disc-spinning' : ''}">
           <Icon icon="material-symbols:music-note-rounded" class="text-white text-[1.4rem]"></Icon>

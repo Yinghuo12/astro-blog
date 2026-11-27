@@ -32,7 +32,8 @@ let { title, banner, description } = Astro.props
 // apply a class to the body element to decide the height of the banner, only used for initial page load
 // Swup can update the body for each page visit, but it's after the page transition, causing a delay for banner height change
 // so use Swup hooks instead to change the height immediately when a link is clicked
-const isHomePage = pathsEqual(Astro.url.pathname, url('/'))
+// 沉浸式布局（全屏 banner + 侧栏）仅博客首页 /blog 使用；归档/日记/画廊/文章页为普通布局
+const isHomePage = Astro.url.pathname === '/blog' || Astro.url.pathname.startsWith('/blog/')
 
 // defines global css variables
 // why doing this in Layout instead of GlobalStyles: https://github.com/withastro/astro/issues/6728#issuecomment-1502203757
@@ -694,8 +695,10 @@ const setup = () => {
 	})
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
+		// 沉浸式布局仅博客首页 /blog 使用
 		const bodyElement = document.querySelector('body')
-		if (pathsEqual(visit.to.url, url('/'))) {
+		const toPath = visit.to.url
+		if (toPath === '/blog' || toPath.startsWith('/blog/')) {
 			bodyElement!.classList.add('is-home');
 		} else {
 			bodyElement!.classList.remove('is-home');

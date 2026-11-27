@@ -50,12 +50,9 @@ const navLinks = getNavLinks()
 export const navBarConfig: NavBarConfig = {
   links: [
     navLinks.home,
-    navLinks.archive,
-    navLinks.my,
-    navLinks.about,
-    navLinks.social,
-    navLinks.sites,
-    navLinks.others,
+    navLinks.blog,
+    navLinks.projects,
+    navLinks.toolbox,
   ],
 }
 

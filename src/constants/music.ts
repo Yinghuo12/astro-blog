@@ -12,7 +12,7 @@ export const musicPlayerPlaylist: MusicTrack[] = [
   {
     name: '花之塔',
     artist: 'さユり',
-    src: '/music/hanano-tou.flac',
+    src: '/music/hanano-tou.m4a',
     // TODO: 将完整 LRC 歌词粘贴替换下面的占位内容（歌词受版权保护，请自行提供）
     lrc: [
       '[0:00] 花の塔 - さユり',
@@ -116,7 +116,7 @@ export const musicPlayerPlaylist: MusicTrack[] = [
   {
     name: '夕日坂',
     artist: "doriko",
-    src: '/music/yuuhizaka.flac',
+    src: '/music/yuuhizaka.m4a',
     // TODO: 将完整 LRC 歌词粘贴替换下面的占位内容
     lrc: [
       '[00:34.6]帰り道は夕日を背に',

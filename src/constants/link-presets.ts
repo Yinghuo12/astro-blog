@@ -19,43 +19,32 @@ export function getLinkPresets(): { [key in LinkPreset]: NavBarLink } {
   }
 }
 
+// 博客子站页面路径前缀（这些页面使用博客导航壳）
+export const BLOG_PATH_PREFIXES = ['/blog', '/archive', '/diary', '/gallery', '/posts', '/friends', '/message-board']
+
 // 导航栏链接定义（函数形式，避免循环依赖）
 export function getNavLinks() {
   return {
     home: { name: '主页', url: '/' },
-    archive: {
-      name: '归档',
-      url: '/archive/',
-    } as NavBarLink,
-    my: {
-      name: '我的',
+    blog: { name: '博客', url: '/blog/', noSwup: true, arrow: true } as NavBarLink,
+    projects: { name: '项目', url: '/projects/' } as NavBarLink,
+    toolbox: {
+      name: '百宝箱',
       children: [
-        { name: '项目', url: '/projects/' },
-        { name: '日记', url: '/diary/' },
-        { name: '画廊', url: '/gallery/' },
+        { name: '网址导航', url: '/links/' },
       ]
-    } as NavBarLink,
-    about: {
-      name: '关于',
-      children: [
-        { name: '关于我', url: '/about/' },
-        { name: '关于小站', url: '/changelog/' },
-      ]
-    } as NavBarLink,
-    social: {
-      name: '社交',
-      children: [
-        { name: '朋友', url: '/friends/' },
-        { name: '留言板', url: '/message-board/' },
-      ]
-    } as NavBarLink,
-    sites: {
-      name: '网址导航',
-      url: '/links/',
-    } as NavBarLink,
-    others: {
-      name: '其他',
-      url: '/others/',
     } as NavBarLink,
   }
+}
+
+// 博客子站导航栏：返回主站 + 博客内页面（内容与互动）
+export function getBlogNavLinks(): NavBarLink[] {
+  return [
+    { name: '返回主站', url: '/', noSwup: true },
+    { name: '归档', url: '/archive/' },
+    { name: '日记', url: '/diary/' },
+    { name: '画廊', url: '/gallery/' },
+    { name: '朋友', url: '/friends/' },
+    { name: '留言板', url: '/message-board/' },
+  ]
 }

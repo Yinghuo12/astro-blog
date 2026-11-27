@@ -39,10 +39,6 @@ const links = Astro.props.links
                     <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
                       {child.name}
                     </div>
-                    {!child.external && <Icon name="material-symbols:chevron-right-rounded"
-                          class="transition text-[1.25rem] text-[var(--primary)]"
-                    >
-                    </Icon>}
                     {child.external && <Icon name="fa6-solid:arrow-up-right-from-square"
                           class="transition text-[0.75rem] text-black/25 dark:text-white/25 -translate-x-1"
                     >
@@ -56,15 +52,12 @@ const links = Astro.props.links
                class="group flex justify-between items-center py-2 rounded-lg gap-8
                hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition pl-3 pr-1"
                target={link.external ? "_blank" : null}
+               data-no-swup={link.noSwup ? '' : undefined}
             >
               <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
                 {link.name}
               </div>
-              {!link.external && <Icon name="material-symbols:chevron-right-rounded"
-                    class="transition text-[1.25rem] text-[var(--primary)]"
-              >
-              </Icon>}
-              {link.external && <Icon name="fa6-solid:arrow-up-right-from-square"
+              {(link.external || link.arrow) && <Icon name="fa6-solid:arrow-up-right-from-square"
                     class="transition text-[0.75rem] text-black/25 dark:text-white/25 -translate-x-1"
               >
               </Icon>}

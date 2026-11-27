@@ -1,0 +1,210 @@
+---
+import { Icon } from 'astro-icon/components'
+import ImageWrapper from '@components/misc/ImageWrapper.astro'
+import { profileConfig } from '../config'
+import resumeUrl from '../assets/resume/resume.pdf?url'
+
+/* 各板块标题统一样式（与学习经历一致）：左侧主题色竖条 + 右侧延伸细分隔线 */
+const sectionTitleClass = 'flex items-center font-bold text-xl text-90 transition mb-6 ' +
+    'before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)] before:mr-3 ' +
+    'after:flex-1 after:ml-5 after:h-px after:bg-[var(--line-divider)]'
+
+const EDUCATION = [
+  {
+    year: '2024',
+    month: '09',
+    period: '2024年 – 2027年',
+    school: '安徽大学',
+    degree: '计算机技术·硕士研究生',
+    points: [
+      '攻读计算机技术硕士学位，研究方向为多模态大模型推理和强化学习。',
+      '深入学习高性能 C++ 后端和游戏服务端技术。',
+    ],
+  },
+  {
+    year: '2019',
+    month: '09',
+    period: '2019年 – 2023年',
+    school: '青岛科技大学',
+    degree: '船舶与海洋工程·工学学士',
+    points: [
+      '获得船舶与海洋工程工学学士学位，具备扎实的数学、物理与工程基础。',
+      '入门计算机基础、接触 C++ 与图形学相关知识，持续积累工程实践经验。',
+    ],
+  },
+]
+
+/* 头部卡片底部的速览信息（GitHub 由右侧社交图标承担，不再重复） */
+const PROFILE_FACTS = [
+  { icon: 'material-symbols:home-outline-rounded', label: '家乡', value: '山东淄博' },
+  { icon: 'material-symbols:location-on-outline-rounded', label: '现居', value: '安徽合肥' },
+  { icon: 'material-symbols:school-outline-rounded', label: '职业', value: '学生' },
+]
+
+const HOBBIES = [
+  { emoji: '🎹', name: '钢琴' },
+  { emoji: '💻', name: '编程' },
+  { emoji: '🎮', name: '游戏' },
+  { emoji: '🎨', name: '计算机图形学' },
+]
+
+/* 技术栈：平铺胶囊标签，品牌图标使用官方品牌色，概念图标使用主题色 */
+const TECH_STACK = [
+  { name: 'C++', icon: 'simple-icons:cplusplus', color: '#00599C' },
+  { name: 'GDB', icon: 'material-symbols:bug-report-outline-rounded', color: 'var(--primary)' },
+  { name: 'Git', icon: 'simple-icons:git', color: '#F05032' },
+  { name: 'CMake', icon: 'simple-icons:cmake', color: '#064F8C' },
+  { name: 'Linux', icon: 'simple-icons:linux', color: '#FCC624' },
+  { name: 'TCP/IP', icon: 'material-symbols:lan-outline-rounded', color: 'var(--primary)' },
+  { name: '协程', icon: 'material-symbols:autorenew-outline-rounded', color: 'var(--primary)' },
+  { name: 'Protobuf', icon: 'material-symbols:data-table-outline-rounded', color: 'var(--primary)' },
+  { name: 'RPC', icon: 'material-symbols:swap-horiz-rounded', color: 'var(--primary)' },
+  { name: 'MySQL', icon: 'simple-icons:mysql', color: '#4479A1' },
+  { name: 'Redis', icon: 'simple-icons:redis', color: '#DC382D' },
+]
+
+/* 主题色浅色着色（Tailwind v3 不支持 var() 颜色加透明度修饰符，改用 color-mix） */
+const tint = (percent: number) => `color-mix(in srgb, var(--primary) ${percent}%, transparent)`
+---
+<div class="flex flex-col gap-4 w-full">
+
+    <!-- 板块一：关于我（头像 + 简介 + 速览信息） -->
+    <div class="card-base z-10 px-9 py-8 relative w-full overflow-hidden">
+        <!-- 装饰性柔光 -->
+        <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[var(--primary)] opacity-[0.07] blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-10 w-48 h-48 rounded-full bg-[var(--primary)] opacity-[0.05] blur-3xl"></div>
+
+        <div class="relative flex flex-col md:flex-row md:items-center gap-6">
+            <!-- 头像 -->
+            <div class="shrink-0 relative mx-auto md:mx-0">
+                <div class="absolute -inset-1.5 rounded-[1.15rem]" style={`background: linear-gradient(135deg, ${tint(45)}, ${tint(10)} 55%, transparent)`}></div>
+                <ImageWrapper src={profileConfig.avatar} alt="头像" class="relative w-28 h-28 md:w-32 md:h-32 rounded-2xl shadow-md" loading="eager"></ImageWrapper>
+            </div>
+
+            <!-- 名字与简介 -->
+            <div class="flex-1 min-w-0 text-center md:text-left">
+                <h1 class="text-2xl md:text-[1.7rem] font-bold text-90 transition">你好，我是 {profileConfig.name} 👋</h1>
+                <p class="mt-1.5 text-sm font-bold text-[var(--primary)] transition">安徽大学 · 计算机技术硕士研究生 · C++ 服务端开发</p>
+                <p class="mt-2 text-sm text-black/55 dark:text-white/55 transition leading-relaxed max-w-xl mx-auto md:mx-0">
+                    专注于高性能 C++ 服务端与游戏服务器开发，研究方向包括协程调度、高并发网络与计算机图形学。工作之余喜欢弹弹钢琴、玩玩游戏，在这里记录学习与生活。
+                </p>
+            </div>
+
+            <!-- 下载简历 -->
+            <div class="shrink-0 mx-auto md:mx-0 md:self-center">
+                <a href={resumeUrl} download="Yinghuo-简历.pdf"
+                   class="btn-resume group inline-flex items-center gap-2.5 px-5 h-11 rounded-xl font-bold text-sm w-fit
+                          bg-[var(--primary)] text-white transition-all hover:-translate-y-0.5 active:scale-95"
+                   style={`box-shadow: 0 10px 20px -6px ${tint(45)}`}>
+                    <Icon name="material-symbols:description-outline-rounded" class="text-[1.3rem]"></Icon>
+                    下载简历
+                    <span class="px-1.5 py-0.5 rounded-md text-[0.62rem] font-bold bg-white/20 tracking-wide">PDF</span>
+                    <Icon name="material-symbols:download-rounded" class="text-[1.15rem] transition-transform group-hover:translate-y-0.5"></Icon>
+                </a>
+            </div>
+        </div>
+
+        <!-- 底部信息栏：速览信息（左） + 社交图标（右） -->
+        <div class="relative mt-7 pt-5 border-t border-dashed border-[var(--line-divider)]
+                    flex flex-col md:flex-row md:items-center gap-4">
+            <!-- 速览信息：移动端居中换行，桌面端一行靠左 -->
+            <div class="flex flex-wrap justify-center items-center gap-x-7 gap-y-3 md:justify-start md:gap-x-9">
+                {PROFILE_FACTS.map(fact => (
+                    <div class="flex items-center gap-2.5">
+                        <Icon name={fact.icon} class="text-[1.35rem] text-[var(--primary)] transition"></Icon>
+                        <span class="text-sm text-black/40 dark:text-white/40 transition">{fact.label}</span>
+                        <span class="text-sm font-bold text-90 transition">{fact.value}</span>
+                    </div>
+                ))}
+            </div>
+
+            <!-- 社交链接：桌面端靠右，移动端居中 -->
+            <div class="flex flex-wrap justify-center gap-2 md:ml-auto">
+                {profileConfig.links.map(link => (
+                    <a rel="me" aria-label={link.name} href={link.url} target="_blank"
+                       class="btn-regular rounded-lg h-9 w-9 active:scale-90 transition">
+                        <Icon name={link.icon} class="text-[1.2rem]"></Icon>
+                    </a>
+                ))}
+            </div>
+        </div>
+    </div>
+
+    <!-- 板块二：学习经历时间线 -->
+    <div class="card-base z-10 px-9 pt-6 pb-8 relative w-full">
+        <h2 class={sectionTitleClass}>学习经历</h2>
+
+        <div class="space-y-8">
+            {EDUCATION.map(edu => (
+                <div class="flex gap-5 md:gap-7 relative">
+                    <!-- 左：年份/月份 -->
+                    <div class="shrink-0 w-14 md:w-16 text-right">
+                        <div class="text-2xl md:text-[1.7rem] font-bold text-90 transition leading-none">{edu.year}</div>
+                        <div class="inline-flex items-center justify-center mt-1.5 px-1.5 py-0.5 rounded-md
+                                    text-xs font-bold text-white bg-[var(--primary)]">
+                            {edu.month}月
+                        </div>
+                    </div>
+                    <!-- 中：时间轴竖线与圆点 -->
+                    <div class="shrink-0 flex flex-col items-center">
+                        <div class="h-2.5 w-2.5 rounded-full bg-[var(--primary)] mt-1.5" style={`box-shadow: 0 0 0 4px ${tint(15)}`}></div>
+                        <div class="flex-1 w-px bg-[var(--border-color)] mt-2"></div>
+                    </div>
+                    <!-- 右：学校与经历 -->
+                    <div class="pb-2 min-w-0 flex-1">
+                        <div class="text-xs text-black/40 dark:text-white/40 transition mb-1">{edu.period}</div>
+                        <div class="flex flex-wrap items-baseline gap-x-2.5">
+                            <span class="text-lg font-bold text-90 transition">{edu.school}</span>
+                            <span class="text-sm font-medium text-[var(--primary)]">{edu.degree}</span>
+                        </div>
+                        <ul class="mt-2.5 space-y-1.5">
+                            {edu.points.map(point => (
+                                <li class="flex gap-2 text-sm text-black/55 dark:text-white/55 transition leading-relaxed">
+                                    <span class="text-[var(--primary)] shrink-0 mt-0.5">–</span>
+                                    <span>{point}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+
+    <!-- 板块三：兴趣爱好 -->
+    <div class="card-base z-10 px-9 pt-6 pb-8 relative w-full">
+        <h2 class={sectionTitleClass}>兴趣爱好</h2>
+
+        <ul class="list-disc pl-5 space-y-2.5 marker:text-[var(--primary)]">
+            {HOBBIES.map(hobby => (
+                <li class="leading-relaxed">
+                    <span class="text-lg mr-2.5">{hobby.emoji}</span>
+                    <span class="text-[0.95rem] text-black/75 dark:text-white/75 transition">{hobby.name}</span>
+                </li>
+            ))}
+        </ul>
+    </div>
+
+    <!-- 板块四：技术栈 -->
+    <div class="card-base z-10 px-9 pt-6 pb-8 relative w-full">
+        <h2 class={sectionTitleClass}>技术栈</h2>
+
+        <div class="flex flex-wrap justify-center gap-3">
+            {TECH_STACK.map(tech => (
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full
+                             bg-[var(--btn-plain-bg-active)] transition">
+                    <Icon name={tech.icon} class="text-[1.05rem] shrink-0" style={`color: ${tech.color}`}></Icon>
+                    <span class="text-sm font-medium text-90 transition">{tech.name}</span>
+                </span>
+            ))}
+        </div>
+    </div>
+
+</div>
+
+<style>
+/* 简历按钮悬浮时加深主题色光晕 */
+.btn-resume:hover {
+    box-shadow: 0 14px 28px -6px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+</style>

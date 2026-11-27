@@ -1,0 +1,8 @@
+---
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import AboutContent from '@components/AboutContent.astro'
+import { profileConfig } from '../config'
+---
+<MainGridLayout title={profileConfig.name} description="关于我 · 学习经历 · 技术栈">
+    <AboutContent />
+</MainGridLayout>

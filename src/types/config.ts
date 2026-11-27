@@ -49,6 +49,10 @@ export type NavBarLink = {
   name: string
   url?: string
   external?: boolean
+  /** 跨壳链接：加 data-no-swup 属性，强制整页加载以保证导航栏切换 */
+  noSwup?: boolean
+  /** 显示跳转箭头图标（不新开标签） */
+  arrow?: boolean
   children?: NavBarLink[]
 }
 

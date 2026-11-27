@@ -56,7 +56,7 @@ export default defineConfig({
         "fa6-brands": ["*"],
         "fa6-regular": ["*"],
         "fa6-solid": ["*"],
-        "simple-icons": ["leetcode", "xiaohongshu"],
+        "simple-icons": ["leetcode", "xiaohongshu", "cplusplus", "git", "cmake", "linux", "mysql", "redis"],
       },
     }),
     svelte(),
